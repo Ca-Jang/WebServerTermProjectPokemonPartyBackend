@@ -1,8 +1,6 @@
 package kr.ac.kumoh.s20230976.web_server_termproject_pokemon_party.domain.pokemon.dto
 
 import io.swagger.v3.oas.annotations.media.Schema
-import jakarta.persistence.Id
-import jakarta.validation.constraints.Max
 import jakarta.validation.constraints.Min
 import jakarta.validation.constraints.NotBlank
 import kr.ac.kumoh.s20230976.web_server_termproject_pokemon_party.domain.pokemon.domain.Pokemon
