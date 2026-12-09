@@ -100,18 +100,33 @@ data class UpdatePokemonRequest(
 
 
 data class PokemonResponse(
+    @field:Schema(description = "포켓몬 전국 도감 번호", example = "778")
     val id: Int,
+    @field:Schema(description = "pokeAPI 기준 폼 번호", example = "1213")
     val formId: Int,
+    @field:Schema(description = "포켓몬 영문 이름", example = "mimikyu")
     val name: String,
+    @field:Schema(description = "포켓몬 한글 이름", example = "따라큐")
     val nameKo: String,
+    @field:Schema(description = "포켓몬 이미지 이름", example = "https://play.pokemonshowdown.com/sprites/dex/mimikyu.png")
     val imageUrl: String,
+
+    @field:Schema(description = "pokeAPI 기준 타입 번호", example = "8")
     val typeId1: TypeResponse,
+    @field:Schema(description = "pokeAPI 기준 타입 번호", example = "18")
     val typeId2: TypeResponse? = null,
+
+    @field:Schema(description = "체력 종족값", example = "55")
     val hp: Int? = null,
+    @field:Schema(description = "공격 종족값", example = "90")
     val attack: Int? = null,
+    @field:Schema(description = "방어 종족값", example = "80")
     val defence: Int? = null,
+    @field:Schema(description = "특수 공격 종족값", example = "50")
     val spAttack: Int? = null,
+    @field:Schema(description = "특수 방어 종족값", example = "105")
     val spDefence: Int? = null,
+    @field:Schema(description = "스피드 종족값", example = "96")
     val speed: Int? = null
 ){
     companion object{

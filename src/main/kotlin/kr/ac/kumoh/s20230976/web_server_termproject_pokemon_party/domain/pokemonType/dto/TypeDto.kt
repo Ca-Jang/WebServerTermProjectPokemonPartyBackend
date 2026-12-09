@@ -32,8 +32,12 @@ data class UpdateTypeRequest(
 )
 
 data class TypeResponse (
+    @field:Schema(description = "포켓몬 타입 id | id는 pokeAPI를 기준으로 사용", example = "1")
     val id: Int,
+    @field:Schema(description = "포켓몬 타입 이름", example = "노말")
     val typeName: String,
+    @field:Schema(description = "포켓몬 타입 아이콘 이미지 URL",
+        example = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/types/generation-ix/champions/small/1.png")
     val imageUrl: String
 ){
     companion object {
