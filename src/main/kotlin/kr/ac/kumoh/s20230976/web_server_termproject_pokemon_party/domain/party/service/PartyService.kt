@@ -5,6 +5,7 @@ import kr.ac.kumoh.s20230976.web_server_termproject_pokemon_party.domain.party.d
 import kr.ac.kumoh.s20230976.web_server_termproject_pokemon_party.domain.party.dto.CreatePartyRequest
 import kr.ac.kumoh.s20230976.web_server_termproject_pokemon_party.domain.party.dto.PartyMemberResponse
 import kr.ac.kumoh.s20230976.web_server_termproject_pokemon_party.domain.party.dto.PartyResponse
+import kr.ac.kumoh.s20230976.web_server_termproject_pokemon_party.domain.party.dto.UpdatePartyRequest
 import kr.ac.kumoh.s20230976.web_server_termproject_pokemon_party.domain.party.repository.PartyMemberRepository
 import kr.ac.kumoh.s20230976.web_server_termproject_pokemon_party.domain.party.repository.PartyRepository
 import kr.ac.kumoh.s20230976.web_server_termproject_pokemon_party.domain.pokemon.domain.PokemonId
@@ -48,8 +49,8 @@ class PartyService(
 
     fun getParty(userId: UUID, partyId: UUID): PartyResponse{
         val party = partyRepository.findByIdAndUserId(partyId,userId)
-            ?: throw NoSuchElementException("등록된 파티가 없습니다.")
-        val partyMember = partyMemberRepository.findByPartyId(party.id)
+            ?: throw NoSuchElementException("등록된 파티가 없습니다. $partyId")
+        val partyMember = partyMemberRepository.findAllByPartyId(party.id)
         val partyMemberResponse: MutableList<PartyMemberResponse> = mutableListOf()
 
         for (member in partyMember) {
@@ -59,6 +60,66 @@ class PartyService(
             party = party,
             partyMember = partyMemberResponse,
         )
+    }
+
+    fun getAllParty(userId: UUID): List<PartyResponse> {
+        var partyResponse: MutableList<PartyResponse> = mutableListOf()
+        val parties = partyRepository.findAllByUserId(userId)
+        // 파티 List 순회
+        for (party in parties) {
+            // 멤버 별로 순회
+            val partyMember = partyMemberRepository.findAllByPartyId(party.id)
+            val partyMemberResponse: MutableList<PartyMemberResponse> = mutableListOf()
+            for(member in partyMember){
+                partyMemberResponse.add(toPartyMemberResponse(member))
+            }
+
+            // PartyResponse로 조립
+            partyResponse.add(
+                PartyResponse.from(
+                    party = party,
+                    partyMember = partyMemberResponse,
+                )
+            )
+        }
+        return partyResponse
+    }
+
+    @Transactional
+    fun updateParty(userId: UUID, updatePartyRequest: UpdatePartyRequest): PartyResponse{
+        val exist = partyRepository.findByIdAndUserId(updatePartyRequest.partyId, userId)
+            ?: throw NoSuchElementException("등록된 파티가 없습니다. ${updatePartyRequest.partyId}")
+
+        exist.name = updatePartyRequest.name
+
+        // 파티를 비우고 처음부터 새로 채우기
+        partyMemberRepository.deleteAllByPartyId(exist.id)
+        partyMemberRepository.flush()
+
+        val partyMemberResponse: MutableList<PartyMemberResponse> = mutableListOf()
+        // update request 정보로 저장
+        for((index, memberRequest) in updatePartyRequest.partyMember.withIndex()){
+            val slot = index + 1
+            val savedMember = partyMemberRepository.save(
+                memberRequest.toEntity(partyId = exist.id, slot = slot)
+            )
+
+            partyMemberResponse.add(
+                toPartyMemberResponse(savedMember)
+            )
+        }
+
+        return PartyResponse.from(exist, partyMemberResponse)
+    }
+
+    @Transactional
+    fun deleteParty(userId: UUID, partyId: UUID){
+        if(!partyRepository.deleteByIdAndUserId(partyId, userId)) {
+            throw NoSuchElementException("등록된 파티가 없습니다. $partyId")
+        }
+
+//        ON DELETE CASCADE 하면 안써도 됨
+//        partyMemberRepository.deleteAllByPartyId(partyId)
     }
 
 

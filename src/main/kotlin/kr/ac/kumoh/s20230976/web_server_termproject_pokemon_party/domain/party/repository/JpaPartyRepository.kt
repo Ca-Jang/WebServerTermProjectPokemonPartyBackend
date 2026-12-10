@@ -3,7 +3,7 @@ package kr.ac.kumoh.s20230976.web_server_termproject_pokemon_party.domain.party.
 import kr.ac.kumoh.s20230976.web_server_termproject_pokemon_party.domain.party.domain.Party
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.stereotype.Repository
-import java.util.UUID
+import java.util.*
 
 interface SpringDataPartyRepository : JpaRepository<Party, UUID>{
     fun findByIdAndUserId(id: UUID, userId: UUID): Party?
@@ -24,6 +24,6 @@ class JpaPartyRepository(
     override fun findAllByUserId(userId: UUID): List<Party> =
         partyRepository.findAllByUserId(userId)
 
-    override fun deleteByIDAndUserId(id: UUID, userId: UUID): Boolean =
+    override fun deleteByIdAndUserId(id: UUID, userId: UUID): Boolean =
         partyRepository.deleteByIdAndUserId(id, userId) > 0
 }

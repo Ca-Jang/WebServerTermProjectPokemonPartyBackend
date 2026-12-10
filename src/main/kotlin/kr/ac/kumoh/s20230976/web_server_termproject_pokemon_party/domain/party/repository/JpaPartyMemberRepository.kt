@@ -4,11 +4,12 @@ import kr.ac.kumoh.s20230976.web_server_termproject_pokemon_party.domain.party.d
 import kr.ac.kumoh.s20230976.web_server_termproject_pokemon_party.domain.party.domain.PartyMemberId
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.stereotype.Repository
-import java.util.UUID
+import java.util.*
 
 interface SpringDataPartyMemberRepository : JpaRepository<PartyMember, PartyMemberId>{
     fun findByPartyId(partyId: UUID): List<PartyMember>
     fun deleteByPartyIdAndSlot(partyId: UUID, slot: Int): Long
+    fun deleteAllByPartyId(partyId: UUID)
 }
 
 @Repository
@@ -18,9 +19,17 @@ class JpaPartyMemberRepository(
     override fun save(partyMember: PartyMember): PartyMember =
         partyMemberRepository.save(partyMember)
 
-    override fun findByPartyId(partyId: UUID): List<PartyMember> =
+    override fun findAllByPartyId(partyId: UUID): List<PartyMember> =
         partyMemberRepository.findByPartyId(partyId)
 
     override fun deleteByPartyIdAndSlot(partyId: UUID, slot: Int): Boolean =
         partyMemberRepository.deleteByPartyIdAndSlot(partyId, slot) > 0
+
+    override fun deleteAllByPartyId(partyId: UUID) {
+        partyMemberRepository.deleteAllByPartyId(partyId)
+    }
+
+    override fun flush() {
+        partyMemberRepository.flush()
+    }
 }
