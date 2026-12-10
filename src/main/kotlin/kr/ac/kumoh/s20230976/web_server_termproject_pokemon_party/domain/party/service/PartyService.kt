@@ -1,11 +1,9 @@
 package kr.ac.kumoh.s20230976.web_server_termproject_pokemon_party.domain.party.service
 
 import kr.ac.kumoh.s20230976.web_server_termproject_pokemon_party.domain.item.service.ItemService
+import kr.ac.kumoh.s20230976.web_server_termproject_pokemon_party.domain.party.domain.Party
 import kr.ac.kumoh.s20230976.web_server_termproject_pokemon_party.domain.party.domain.PartyMember
-import kr.ac.kumoh.s20230976.web_server_termproject_pokemon_party.domain.party.dto.CreatePartyRequest
-import kr.ac.kumoh.s20230976.web_server_termproject_pokemon_party.domain.party.dto.PartyMemberResponse
-import kr.ac.kumoh.s20230976.web_server_termproject_pokemon_party.domain.party.dto.PartyResponse
-import kr.ac.kumoh.s20230976.web_server_termproject_pokemon_party.domain.party.dto.UpdatePartyRequest
+import kr.ac.kumoh.s20230976.web_server_termproject_pokemon_party.domain.party.dto.*
 import kr.ac.kumoh.s20230976.web_server_termproject_pokemon_party.domain.party.repository.PartyMemberRepository
 import kr.ac.kumoh.s20230976.web_server_termproject_pokemon_party.domain.party.repository.PartyRepository
 import kr.ac.kumoh.s20230976.web_server_termproject_pokemon_party.domain.pokemon.domain.PokemonId
@@ -28,18 +26,9 @@ class PartyService(
 
 //      파티 멤버 하나하나 저장후
 //      List<PartyMemberResponse>에 넣기
+//        val partyMemberResponse: MutableList<PartyMemberResponse> = mutableListOf()
         val partyMemberRequest = createPartyRequest.partyMember
-        val partyMemberResponse: MutableList<PartyMemberResponse> = mutableListOf()
-        for ((index, memberRequest) in partyMemberRequest.withIndex()){
-            // partyMemberRepository로 저장
-            val slot = index + 1
-            val savedMember = partyMemberRepository.save(
-                memberRequest.toEntity(partyId = savedParty.id,slot = slot)
-            )
-
-            // List<PartyMemberResponse>에 삽입
-            partyMemberResponse.add(toPartyMemberResponse((savedMember)))
-        }
+        val partyMemberResponse = saveMembers(savedParty, partyMemberRequest)
 
         return PartyResponse.from(
             party = savedParty,
@@ -50,40 +39,12 @@ class PartyService(
     fun getParty(userId: UUID, partyId: UUID): PartyResponse{
         val party = partyRepository.findByIdAndUserId(partyId,userId)
             ?: throw NoSuchElementException("등록된 파티가 없습니다. $partyId")
-        val partyMember = partyMemberRepository.findAllByPartyId(party.id)
-        val partyMemberResponse: MutableList<PartyMemberResponse> = mutableListOf()
 
-        for (member in partyMember) {
-            partyMemberResponse.add(toPartyMemberResponse(member))
-        }
-        return PartyResponse.from(
-            party = party,
-            partyMember = partyMemberResponse,
-        )
+        return toPartyResponse(party)
     }
 
-    fun getAllParty(userId: UUID): List<PartyResponse> {
-        var partyResponse: MutableList<PartyResponse> = mutableListOf()
-        val parties = partyRepository.findAllByUserId(userId)
-        // 파티 List 순회
-        for (party in parties) {
-            // 멤버 별로 순회
-            val partyMember = partyMemberRepository.findAllByPartyId(party.id)
-            val partyMemberResponse: MutableList<PartyMemberResponse> = mutableListOf()
-            for(member in partyMember){
-                partyMemberResponse.add(toPartyMemberResponse(member))
-            }
-
-            // PartyResponse로 조립
-            partyResponse.add(
-                PartyResponse.from(
-                    party = party,
-                    partyMember = partyMemberResponse,
-                )
-            )
-        }
-        return partyResponse
-    }
+    fun getAllParty(userId: UUID): List<PartyResponse> =
+        partyRepository.findAllByUserId(userId).map(::toPartyResponse)
 
     @Transactional
     fun updateParty(userId: UUID, updatePartyRequest: UpdatePartyRequest): PartyResponse{
@@ -96,18 +57,8 @@ class PartyService(
         partyMemberRepository.deleteAllByPartyId(exist.id)
         partyMemberRepository.flush()
 
-        val partyMemberResponse: MutableList<PartyMemberResponse> = mutableListOf()
-        // update request 정보로 저장
-        for((index, memberRequest) in updatePartyRequest.partyMember.withIndex()){
-            val slot = index + 1
-            val savedMember = partyMemberRepository.save(
-                memberRequest.toEntity(partyId = exist.id, slot = slot)
-            )
-
-            partyMemberResponse.add(
-                toPartyMemberResponse(savedMember)
-            )
-        }
+        // 업데이트 할 파티를 저장
+        val partyMemberResponse = saveMembers(exist, updatePartyRequest.partyMember)
 
         return PartyResponse.from(exist, partyMemberResponse)
     }
@@ -133,5 +84,28 @@ class PartyService(
             pokemonResponse = pokemonResponse,
             itemResponse = itemResponse
         )
+    }
+
+    private fun toPartyResponse(party: Party): PartyResponse{
+        val partyMember = partyMemberRepository.findAllByPartyId(party.id)
+            .sortedBy { it.slot }
+            .map(::toPartyMemberResponse)
+
+        return PartyResponse.from(party, partyMember)
+    }
+
+    private fun saveMembers(party: Party, partyMemberRequest: List<PartyMemberRequest>): List<PartyMemberResponse>{
+        val partyMemberResponse: MutableList<PartyMemberResponse> = mutableListOf()
+        for ((index, memberRequest) in partyMemberRequest.withIndex()){
+            // partyMemberRepository로 저장
+            val slot = index + 1
+            val savedMember = partyMemberRepository.save(
+                memberRequest.toEntity(partyId = party.id, slot = slot)
+            )
+
+            // List<PartyMemberResponse>에 삽입
+            partyMemberResponse.add(toPartyMemberResponse(savedMember))
+        }
+        return partyMemberResponse
     }
 }
