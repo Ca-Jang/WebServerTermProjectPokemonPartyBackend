@@ -8,7 +8,7 @@ import kr.ac.kumoh.s20230976.web_server_termproject_pokemon_party.domain.party.d
 import kr.ac.kumoh.s20230976.web_server_termproject_pokemon_party.domain.party.domain.PartyMember
 import kr.ac.kumoh.s20230976.web_server_termproject_pokemon_party.domain.pokemon.dto.PokemonResponse
 import java.time.OffsetDateTime
-import java.util.UUID
+import java.util.*
 
 data class PartyMemberRequest(
 //    @field:Min(1)
