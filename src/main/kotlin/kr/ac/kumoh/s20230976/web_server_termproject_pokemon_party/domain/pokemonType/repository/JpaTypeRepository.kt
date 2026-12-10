@@ -20,7 +20,7 @@ class JpaTypeRepository (
     override fun findById(id: Int): PokemonType? =
         jpaTypeRepository.findById(id).orElse(null)
 
-    override fun delete(id: Int): Boolean {
+    override fun deleteById(id: Int): Boolean {
         if (!jpaTypeRepository.existsById(id)) return false
         jpaTypeRepository.deleteById(id)
         return true

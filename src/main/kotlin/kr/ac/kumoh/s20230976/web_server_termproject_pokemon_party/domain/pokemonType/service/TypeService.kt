@@ -43,7 +43,7 @@ class TypeService(
 
     @Transactional
     fun deleteType(id: Int) {
-        if(!typeRepository.delete(id)) {
+        if(!typeRepository.deleteById(id)) {
             throw NoSuchElementException("해당 id의 타입을 찾을 수 없습니다. $id")
         }
     }

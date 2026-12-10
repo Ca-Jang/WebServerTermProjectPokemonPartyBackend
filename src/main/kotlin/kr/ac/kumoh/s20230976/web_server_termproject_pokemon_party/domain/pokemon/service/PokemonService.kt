@@ -77,7 +77,7 @@ class PokemonService(
 
     @Transactional
     fun deletePokemon(pokemonId: PokemonId) {
-        if(!pokemonRepository.delete(pokemonId)){
+        if(!pokemonRepository.deleteById(pokemonId)){
             throw NoSuchElementException("포켓몬을 찾을수 없습니다. $pokemonId")
         }
     }

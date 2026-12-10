@@ -35,6 +35,7 @@ class SecurityConfig(
                 authorize("/api/v1/auth/**", permitAll)
                 authorize("/api/v1/type/**", permitAll)
                 authorize("/api/v1/pokemon/**", permitAll)
+                authorize("/api/v1/item/**", permitAll)
                 authorize("/scalar/**", permitAll)
                 authorize("/v3/api-docs/**", permitAll)
                 authorize(anyRequest, authenticated)

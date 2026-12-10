@@ -7,5 +7,5 @@ interface PokemonRepository {
     fun save(pokemon: Pokemon): Pokemon
     fun findAll(): List<Pokemon>
     fun findById(pokemonId: PokemonId): Pokemon?
-    fun delete(pokemonId: PokemonId): Boolean
+    fun deleteById(pokemonId: PokemonId): Boolean
 }

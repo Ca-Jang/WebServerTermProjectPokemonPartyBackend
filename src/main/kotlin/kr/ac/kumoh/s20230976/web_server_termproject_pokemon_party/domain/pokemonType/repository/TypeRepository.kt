@@ -6,5 +6,5 @@ interface TypeRepository {
     fun save(pokemonType: PokemonType): PokemonType
     fun findAll(): List<PokemonType>
     fun findById(id: Int): PokemonType?
-    fun delete(id: Int): Boolean
+    fun deleteById(id: Int): Boolean
 }
