@@ -9,7 +9,7 @@ data class CreateItemRequest(
     @field:Min(1)
     @field:Schema(description = "PokeAPI를 기준으로 한 도구 아이디", example = "264")
     val id: Int,
-    @field:NotBlank
+    @field:NotBlank(message = "도구 이름은 필수입니다.")
     @field:Schema(description = "도구 이름", example = "구애스카프")
     val name: String,
     @field:Schema(description = "도구 설명",
@@ -29,7 +29,7 @@ data class CreateItemRequest(
 }
 
 data class UpdateItemRequest(
-    @field:NotBlank
+    @field:NotBlank(message = "도구 이름은 필수입니다.")
     @field:Schema(description = "도구 이름", example = "구애스카프")
     val name: String,
     @field:Schema(description = "도구 설명",
