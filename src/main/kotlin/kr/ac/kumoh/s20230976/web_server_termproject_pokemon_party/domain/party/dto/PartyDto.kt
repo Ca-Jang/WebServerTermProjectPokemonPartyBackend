@@ -3,6 +3,7 @@ package kr.ac.kumoh.s20230976.web_server_termproject_pokemon_party.domain.party.
 import io.swagger.v3.oas.annotations.media.Schema
 import jakarta.validation.constraints.Min
 import jakarta.validation.constraints.NotBlank
+import jakarta.validation.constraints.Size
 import kr.ac.kumoh.s20230976.web_server_termproject_pokemon_party.domain.item.dto.ItemResponse
 import kr.ac.kumoh.s20230976.web_server_termproject_pokemon_party.domain.party.domain.Party
 import kr.ac.kumoh.s20230976.web_server_termproject_pokemon_party.domain.party.domain.PartyMember
@@ -41,6 +42,8 @@ data class CreatePartyRequest(
     @field:NotBlank(message = "파티 이름은 필수입니다.")
     @field:Schema(description = "파티 이름", example = "내 파티")
     val name: String,
+
+    @field:Size(max = 6)
     val partyMember: List<PartyMemberRequest>
 ){
     fun toEntity(userId: UUID): Party =
@@ -57,6 +60,8 @@ data class UpdatePartyRequest(
     @field:NotBlank(message = "파티 이름은 필수입니다.")
     @field:Schema(description = "파티 이름", example = "내 파티")
     val name: String,
+
+    @field:Size(max = 6)
     val partyMember: List<PartyMemberRequest>
 )
 
