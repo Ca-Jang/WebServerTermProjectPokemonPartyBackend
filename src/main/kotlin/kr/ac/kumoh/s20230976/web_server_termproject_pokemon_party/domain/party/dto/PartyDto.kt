@@ -54,9 +54,6 @@ data class CreatePartyRequest(
 }
 
 data class UpdatePartyRequest(
-    @field:NotBlank(message = "partyId는 필수입니다.")
-    val partyId: UUID,
-
     @field:NotBlank(message = "파티 이름은 필수입니다.")
     @field:Schema(description = "파티 이름", example = "내 파티")
     val name: String,

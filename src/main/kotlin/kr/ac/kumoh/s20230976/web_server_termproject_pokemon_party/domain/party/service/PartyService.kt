@@ -47,9 +47,9 @@ class PartyService(
         partyRepository.findAllByUserId(userId).map(::toPartyResponse)
 
     @Transactional
-    fun updateParty(userId: UUID, updatePartyRequest: UpdatePartyRequest): PartyResponse{
-        val exist = partyRepository.findByIdAndUserId(updatePartyRequest.partyId, userId)
-            ?: throw NoSuchElementException("등록된 파티가 없습니다. ${updatePartyRequest.partyId}")
+    fun updateParty(userId: UUID, partyId: UUID, updatePartyRequest: UpdatePartyRequest): PartyResponse{
+        val exist = partyRepository.findByIdAndUserId(partyId, userId)
+            ?: throw NoSuchElementException("등록된 파티가 없습니다. $partyId")
 
         exist.name = updatePartyRequest.name
 
